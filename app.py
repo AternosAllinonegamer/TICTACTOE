@@ -23,6 +23,14 @@ def result():
     return ""
 
 
+def turn():
+    """Player to move, the winner after the game, or "" for a draw."""
+    outcome = result()
+    if outcome:
+        return outcome[0] if outcome[0] in "XO" else ""
+    return player()
+
+
 def move(choice):
     if choice == "reset":
         board[:] = [""] * 9
@@ -40,7 +48,9 @@ class Game(BaseHTTPRequestHandler):
             disabled = "disabled" if mark or result() else ""
             cells += (f'<button name="move" value="{i}" class="{mark}" '
                       f'aria-label="Square {i+1} {mark}" {disabled}>{mark}</button>')
-        html = page.replace("{{status}}", status).replace("{{cells}}", cells)
+        html = (page.replace("{{status}}", status)
+                    .replace("{{cells}}", cells)
+                    .replace("{{turn}}", turn()))
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
